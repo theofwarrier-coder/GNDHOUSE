@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>GALAXY WARRIORS</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#050817;color:white;font-family:Arial,sans-serif;touch-action:none}
+canvas{display:block;width:100%;height:100%}
+#hud{position:fixed;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;pointer-events:none;font-weight:bold;text-shadow:0 2px 5px #000}
+#menu{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(#080d25cc,#10082acc);text-align:center}
+.panel{width:min(88%,360px);padding:26px 20px;border:1px solid #5668ff;border-radius:22px;background:#101936ed;box-shadow:0 0 35px #374bff55}
+h1{margin:0 0 8px;color:#8ce7ff;font-size:32px}p{color:#c5d5ff;line-height:1.5}
+button{border:0;border-radius:12px;padding:13px 22px;margin:7px;background:linear-gradient(135deg,#27b9ff,#7656ff);color:white;font-weight:bold;font-size:16px}
+#hint{position:fixed;bottom:12px;left:0;right:0;text-align:center;color:#b9caff;font-size:12px;pointer-events:none}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="hud"><span id="score">PUAN: 0</span><span id="wave">DALGA: 1</span><span id="life">CAN: ♥♥♥</span></div>
+<div id="menu"><div class="panel"><h1>GALAXY WARRIORS</h1><p>Galaksiyi düşman gemilerinden koru!<br>Gemini hareket ettir, otomatik ateş et ve dalgaları tamamla.</p><button id="start">OYUNA BAŞLA</button><p style="font-size:12px">Telefon: Parmağınla gemiyi sağa-sola sürükle.</p></div></div>
+<div id="hint">GEMİNİ HAREKET ETTİR • ATEŞ OTOMATİK</div>
+<script>
+(()=>{
+const c=document.getElementById('game'),ctx=c.getContext('2d'),menu=document.getElementById('menu');
+let w,h,player,bullets,enemies,stars,score=0,wave=1,lives=3,running=false,last=0,spawn=0,fire=0,boss=null;
+function resize(){w=c.width=innerWidth*devicePixelRatio;h=c.height=innerHeight*devicePixelRatio;ctx.setTransform(1,0,0,1,0,0);player={x:w/2,y:h*.82,r:18*devicePixelRatio};}
+addEventListener('resize',resize);resize();
+stars=Array.from({length:100},()=>({x:Math.random()*w,y:Math.random()*h,s:Math.random()*2+0.5}));
+function drawShip(x,y){ctx.save();ctx.translate(x,y);ctx.fillStyle='#49d9ff';ctx.shadowColor='#42dfff';ctx.shadowBlur=18;ctx.beginPath();ctx.moveTo(0,-24);ctx.lineTo(17,18);ctx.lineTo(0,10);ctx.lineTo(-17,18);ctx.closePath();ctx.fill();ctx.fillStyle='#fff';ctx.fillRect(-3,-2,6,12);ctx.restore();}
+function start(){score=0;wave=1;lives=3;bullets=[];enemies=[];boss=null;player.x=w/2;running=true;menu.style.display='none';last=performance.now();requestAnimationFrame(loop);}
+document.getElementById('start').onclick=start;
+let targetX=null;
+function pos(e){const r=c.getBoundingClientRect();return (e.clientX-r.left)*devicePixelRatio}
+c.addEventListener('pointerdown',e=>{targetX=pos(e);c.setPointerCapture(e.pointerId)});
+c.addEventListener('pointermove',e=>{if(targetX!==null)targetX=pos(e)});
+c.addEventListener('pointerup',()=>targetX=null);c.addEventListener('pointercancel',()=>targetX=null);
+function end(){running=false;menu.style.display='flex';menu.querySelector('h1').textContent='OYUN BİTTİ';menu.querySelector('p').innerHTML='Toplam puanın: <b>'+score+'</b><br>Tekrar denemeye hazır mısın?';document.getElementById('start').textContent='TEKRAR OYNA';}
+function loop(t){if(!running)return;let dt=Math.min((t-last)/16.67,2);last=t;
+ctx.fillStyle='#050817';ctx.fillRect(0,0,w,h);
+ctx.fillStyle='#b6d7ff';for(const s of stars){s.y+=s.s*dt*1.5;if(s.y>h)s.y=0;ctx.globalAlpha=.4+s.s/4;ctx.fillRect(s.x,s.y,s.s*devicePixelRatio,s.s*devicePixelRatio)}ctx.globalAlpha=1;
+if(targetX!==null)player.x+=(targetX-player.x)*.22;player.x=Math.max(22*devicePixelRatio,Math.min(w-22*devicePixelRatio,player.x));
+fire+=dt;if(fire>11){bullets.push({x:player.x,y:player.y-22*devicePixelRatio});fire=0}
+ctx.fillStyle='#7cf5ff';for(const b of bullets){b.y-=10*devicePixelRatio*dt;ctx.fillRect(b.x-2*devicePixelRatio,b.y,4*devicePixelRatio,13*devicePixelRatio)}
+spawn+=dt;if(spawn>Math.max(22,58-wave*2)){enemies.push({x:(Math.random()*.8+.1)*w,y:-30*devicePixelRatio,hp:wave>4?2:1});spawn=0}
+for(let i=enemies.length-1;i>=0;i--){let e=enemies[i];e.y+=(2+wave*.18)*devicePixelRatio*dt;ctx.fillStyle='#ff547e';ctx.shadowColor='#ff315f';ctx.shadowBlur=12;ctx.beginPath();ctx.moveTo(e.x,e.y+15);ctx.lineTo(e.x-16,e.y-12);ctx.lineTo(e.x,e.y-5);ctx.lineTo(e.x+16,e.y-12);ctx.closePath();ctx.fill();ctx.shadowBlur=0;
+for(let j=bullets.length-1;j>=0;j--){let b=bullets[j];if(Math.abs(b.x-e.x)<19*devicePixelRatio&&Math.abs(b.y-e.y)<18*devicePixelRatio){bullets.splice(j,1);e.hp--;if(e.hp<=0){enemies.splice(i,1);score+=10;break}}}
+if(e.y>h+20){enemies.splice(i,1);lives--;if(lives<=0){end();return}}
+}
+bullets=bullets.filter(b=>b.y>-30);
+drawShip(player.x,player.y);
+if(score>=wave*120){wave++;enemies=[]}
+document.getElementById('score').textContent='PUAN: '+score;document.getElementById('wave').textContent='DALGA: '+wave;document.getElementById('life').textContent='CAN: '+'♥'.repeat(lives);
+requestAnimationFrame(loop)}
+})();
+</script>
+</body></html>
