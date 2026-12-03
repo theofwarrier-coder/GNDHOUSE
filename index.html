@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090d19">
+<title>GND HOUSE | Oyun Dünyası</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+ background:#090d19;
+ color:#fff;
+ font-family:Arial,sans-serif;
+ min-height:100vh;
+}
+header{
+ height:75px;
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ padding:0 6%;
+ background:#101729;
+ border-bottom:1px solid #202b42;
+ position:sticky;top:0;z-index:10;
+}
+.logo{font-size:25px;font-weight:900;letter-spacing:1px}
+.logo span{color:#9174ff}
+nav a{
+ color:#b9c3d8;text-decoration:none;
+ margin-left:22px;font-size:14px;
+}
+nav a:hover{color:#a58cff}
+.hero{
+ padding:75px 7% 65px;
+ background:radial-gradient(ellipse at 75% 40%,#29205c 0%,#11172c 40%,#090d19 78%);
+}
+.hero small{color:#a58cff;font-weight:bold;letter-spacing:3px}
+.hero h1{
+ font-size:clamp(38px,7vw,65px);
+ margin:20px 0 15px;
+ line-height:1.1;
+}
+.hero h1 span{color:#987aff}
+.hero p{color:#aeb9d0;max-width:500px;line-height:1.8}
+.hero button{
+ margin-top:28px;padding:15px 27px;
+ border:0;border-radius:9px;
+ background:linear-gradient(110deg,#7854ed,#a17bff);
+ color:white;font-weight:bold;font-size:15px;
+ cursor:pointer;
+}
+.container{max-width:1150px;margin:auto;padding:45px 6%}
+.section-title{
+ display:flex;justify-content:space-between;
+ align-items:center;margin-bottom:25px;
+}
+.section-title h2{font-size:25px}
+.section-title span{color:#8f7aff;font-size:13px}
+.tools{
+ display:flex;gap:12px;flex-wrap:wrap;
+ margin-bottom:28px;
+}
+.tools input{
+ flex:1;min-width:180px;
+ background:#151e32;border:1px solid #293650;
+ border-radius:9px;padding:14px;color:white;
+ outline:none;
+}
+.filters{display:flex;gap:8px;flex-wrap:wrap}
+.filters button{
+ padding:11px 16px;border-radius:8px;
+ border:1px solid #293650;
+ background:#151e32;color:#c4cce0;cursor:pointer;
+}
+.filters button.active{
+ background:#7959e9;color:white;border-color:#7959e9;
+}
+.games{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:22px;
+}
+.game-card{
+ background:#131c2e;
+ border:1px solid #26334d;
+ border-radius:15px;overflow:hidden;
+ transition:.2s;
+}
+.game-card:hover{
+ transform:translateY(-5px);
+ border-color:#8668f5;
+}
+.game-art{
+ height:190px;
+ display:flex;align-items:center;justify-content:center;
+ font-size:65px;
+ background:radial-gradient(circle at center,#30346e,#171c36 65%,#11182a);
+}
+.game-info{padding:20px}
+.game-info h3{font-size:20px;margin-bottom:9px}
+.game-info p{color:#9eabc4;font-size:13px;line-height:1.6}
+.tags{display:flex;gap:8px;margin:15px 0}
+.tag{
+ font-size:11px;color:#b9a7ff;
+ background:#29234c;padding:6px 10px;border-radius:20px;
+}
+.play{
+ width:100%;padding:12px;border:0;border-radius:8px;
+ background:#7656e8;color:white;font-weight:bold;
+ cursor:pointer;
+}
+.play:hover{background:#9278ff}
+.empty{display:none;color:#aeb9d0;padding:25px}
+.about{
+ background:#111a2c;border-radius:15px;
+ padding:30px;margin-top:55px;
+ border:1px solid #26334d;
+}
+.about p{color:#aeb9d0;line-height:1.8;margin-top:12px}
+footer{
+ text-align:center;padding:30px;
+ color:#78849d;border-top:1px solid #202b42;
+ font-size:13px;margin-top:50px;
+}
+.modal{
+ display:none;position:fixed;inset:0;
+ background:#000b;z-index:20;
+ align-items:center;justify-content:center;padding:20px;
+}
+.modal-box{
+ max-width:380px;width:100%;
+ background:#182239;border:1px solid #6650bb;
+ padding:30px;border-radius:15px;text-align:center;
+}
+.modal-box h3{margin-bottom:12px}
+.modal-box p{color:#aeb9d0;line-height:1.6}
+.modal-box button{
+ margin-top:20px;padding:11px 25px;
+ border:0;border-radius:8px;background:#7959e9;color:white;
+}
+@media(max-width:650px){
+ header{padding:0 5%}
+ nav a{margin-left:10px;font-size:12px}
+ .hero{padding:60px 6%}
+ .games{grid-template-columns:1fr}
+ .game-art{height:170px}
+}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">GND <span>HOUSE</span></div>
+ <nav>
+  <a href="#home">Ana Sayfa</a>
+  <a href="#games">Oyunlar</a>
+  <a href="#about">Hakkımızda</a>
+ </nav>
+</header>
+
+<section class="hero" id="home">
+ <small>OYUNUN YENİ ADRESİ</small>
+ <h1>Oyun dünyana<br><span>hoş geldin!</span></h1>
+ <p>Birbirinden farklı oyunları keşfet. Yeni dünyalara katıl ve eğlencenin tadını ücretsiz çıkar.</p>
+ <button onclick="document.getElementById('games').scrollIntoView({behavior:'smooth'})">
+  Oyunları Keşfet ↓
+ </button>
+</section>
+
+<main class="container" id="games">
+ <div class="section-title">
+  <h2>Oyun Kütüphanesi</h2>
+  <span>GND HOUSE</span>
+ </div>
+
+ <div class="tools">
+  <input id="search" type="search" placeholder="Oyun ara..." oninput="filterGames()">
+  <div class="filters">
+   <button class="active" onclick="setCategory('all',this)">Tümü</button>
+   <button onclick="setCategory('action',this)">Aksiyon</button>
+   <button onclick="setCategory('simulation',this)">Simülasyon</button>
+  </div>
+ </div>
+
+ <div class="games" id="gameList">
+
+  <article class="game-card" data-category="action" data-name="galaxy warriors uzay aksiyon">
+   <div class="game-art">🚀</div>
+   <div class="game-info">
+    <h3>GALAXY WARRIORS</h3>
+    <p>Uzayın derinliklerinde heyecan dolu bir maceraya hazırlan!</p>
+    <div class="tags"><span class="tag">AKSİYON</span><span class="tag">UZAY</span></div>
+    <button class="play" onclick="comingSoon('GALAXY WARRIORS')">OYNA →</button>
+   </div>
+  </article>
+
+  <article class="game-card" data-category="simulation" data-name="ship tycoon gemi simülasyon">
+   <div class="game-art">🚢</div>
+   <div class="game-info">
+    <h3>SHIP TYCOON</h3>
+    <p>Kendi deniz turizm şirketini kur, gemilerini geliştir ve büyü!</p>
+    <div class="tags"><span class="tag">SİMÜLASYON</span><span class="tag">YÖNETİM</span></div>
+    <button class="play" onclick="comingSoon('SHIP TYCOON')">OYNA →</button>
+   </div>
+  </article>
+
+ </div>
+ <div class="empty" id="empty">Aradığın oyun bulunamadı.</div>
+
+ <section class="about" id="about">
+  <h2>GND HOUSE Hakkında</h2>
+  <p>GND HOUSE, kendi geliştirdiğimiz oyunları bir araya getirdiğimiz bağımsız oyun platformudur. Yeni oyunlar ve maceralar burada seni bekliyor. Bütün oyunlarımız ücretsizdir.</p>
+ </section>
+</main>
+
+<footer>
+ © 2026 GND HOUSE · Tüm hakları saklıdır.
+</footer>
+
+<div class="modal" id="modal">
+ <div class="modal-box">
+  <h3 id="modalTitle">Yakında!</h3>
+  <p>Bu oyunun oyun dosyaları henüz siteye eklenmedi. Çok yakında GND HOUSE üzerinden oynayabileceksin!</p>
+  <button onclick="closeModal()">TAMAM</button>
+ </div>
+</div>
+
+<script>
+let category='all';
+
+function setCategory(value,button){
+ category=value;
+ document.querySelectorAll('.filters button').forEach(b=>b.classList.remove('active'));
+ button.classList.add('active');
+ filterGames();
+}
+
+function filterGames(){
+ const search=document.getElementById('search').value.toLowerCase();
+ const cards=document.querySelectorAll('.game-card');
+ let count=0;
+
+ cards.forEach(card=>{
+  const matchesName=card.dataset.name.includes(search);
+  const matchesCategory=category==='all'||card.dataset.category===category;
+  const visible=matchesName&&matchesCategory;
+  card.style.display=visible?'block':'none';
+  if(visible)count++;
+ });
+ document.getElementById('empty').style.display=count?'none':'block';
+}
+
+function comingSoon(name){
+ document.getElementById('modalTitle').textContent=name+' – YAKINDA!';
+ document.getElementById('modal').style.display='flex';
+}
+function closeModal(){
+ document.getElementById('modal').style.display='none';
+}
+</script>
+</body>
+     </html>
