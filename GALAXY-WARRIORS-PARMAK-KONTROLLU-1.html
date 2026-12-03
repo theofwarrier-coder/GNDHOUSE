@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#071126">
+<title>GALAXY WARRIORS</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;overflow:hidden;background:#050b19;color:#fff;font-family:Arial,sans-serif;touch-action:none}
+canvas{display:block}#game{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.screen{position:absolute;inset:0;z-index:5;display:none;align-items:center;justify-content:center;padding:14px;background:#050b19ed;backdrop-filter:blur(8px);overflow:auto}.screen.active{display:flex}
+.panel{width:100%;max-width:440px;max-height:94%;overflow:auto;background:linear-gradient(145deg,#172a49,#091326);border:1px solid #385477;border-radius:20px;padding:20px;text-align:center;box-shadow:0 15px 50px #000b}
+.logo{font-size:48px;filter:drop-shadow(0 0 15px #32bdfb)}h1{font-size:27px;letter-spacing:2px;margin-top:5px}
+.sub,.desc{font-size:12px;color:#9db2d1;line-height:1.5;margin:8px 0 15px}
+button{border:0;font-family:inherit;cursor:pointer;color:white}.primary,.secondary{width:100%;padding:14px;border-radius:11px;margin-top:9px;font-weight:bold;font-size:14px}
+.primary{background:linear-gradient(110deg,#087bd6,#21c8e9)}.secondary{background:#263c5e}
+.title{font-size:21px;font-weight:900;margin-bottom:8px}.statRow{display:flex;justify-content:space-between;gap:8px;padding:11px 0;border-bottom:1px solid #2c3e59;font-size:13px}.coin{color:#ffd45c;font-weight:bold}
+.back{position:fixed;top:12px;left:12px;background:#263b5a;padding:11px 15px;border-radius:10px;z-index:8}
+#hud{position:absolute;z-index:3;top:0;left:0;width:100%;padding:10px;display:none;justify-content:space-between;pointer-events:none}
+.hudBox{background:#101b2cdd;border:1px solid #344c69;border-radius:11px;padding:8px 11px;min-width:82px}.hudLabel{font-size:10px;color:#a1b5d0}.hudValue{font-size:19px;font-weight:900;color:#5adbf7;margin-top:3px}
+#lives{color:#ff6a91;font-size:16px;margin-top:3px}#pauseButton{pointer-events:auto;background:#263a56;width:39px;height:39px;border-radius:10px;font-size:18px}
+#bossBar{position:absolute;z-index:3;top:75px;left:12%;width:76%;height:13px;background:#351a2c;border:1px solid #ff7190;border-radius:20px;display:none;overflow:hidden}
+#bossFill{height:100%;width:100%;background:linear-gradient(90deg,#fa315d,#ffae54)}#bossName{position:absolute;z-index:3;top:92px;width:100%;text-align:center;font-size:10px;color:#ff9aaf;display:none;font-weight:bold;letter-spacing:2px}
+#message{position:absolute;z-index:4;top:40%;width:100%;text-align:center;font-size:22px;font-weight:900;color:#8beaff;text-shadow:0 0 18px #21bfff;pointer-events:none;opacity:0;transition:opacity .2s}
+#bottomInfo{position:absolute;bottom:10px;width:100%;text-align:center;font-size:10px;color:#ffffff77;pointer-events:none}
+.shipCard{background:#1b2b46;border:1px solid #344c6b;border-radius:13px;padding:9px;margin:9px 0;display:flex;align-items:center;gap:9px;text-align:left}
+.shipPreview{width:68px;height:68px;flex-shrink:0;background:radial-gradient(circle,#27466b,#101c32);border-radius:12px}
+.shipInfo{flex:1;min-width:0}.shipName{font-size:13px;font-weight:bold}.shipDesc{font-size:10px;color:#a5b8d1;margin-top:5px}
+.buyButton{padding:10px 8px;border-radius:9px;background:#168bd0;font-size:10px;font-weight:bold;min-width:75px}.buyButton:disabled{background:#42516a;color:#b9c4d1}
+.colorRow{display:flex;justify-content:center;gap:12px;margin:15px}.colorDot{width:32px;height:32px;border-radius:50%;border:3px solid #ffffff55}.colorDot.selected{outline:3px solid white;outline-offset:3px}
+.result{font-size:42px;color:#57d8f4;font-weight:900;margin:15px}.small{font-size:11px;color:#91a8c4;margin-top:14px}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="hud">
+ <div class="hudBox"><div class="hudLabel">SKOR</div><div class="hudValue" id="score">0</div><div class="hudLabel" style="margin-top:4px">DALGA <span id="wave">1</span></div></div>
+ <div style="display:flex;gap:6px;align-items:flex-start"><div class="hudBox"><div class="hudLabel">CAN</div><div id="lives">♥ ♥ ♥</div><div class="hudLabel" style="margin-top:4px">🪙 <span id="coinsHud">0</span></div><div class="hudLabel" id="powerText" style="margin-top:4px;color:#9defff">Güç: Normal</div></div><button id="pauseButton" onclick="pauseGame()">Ⅱ</button></div>
+</div>
+<div id="bossBar"><div id="bossFill"></div></div><div id="bossName">GALAKTİK BOSS</div><div id="message"></div>
+<div id="bottomInfo">PARMAĞINI EKRANDA SÜRÜKLE: GEMİN SENİ TAKİP EDER • ATEŞ OTOMATİK</div>
+
+<div class="screen active" id="mainScreen"><div class="panel">
+ <div class="logo">🚀</div><h1>GALAXY WARRIORS</h1><div class="sub">SONSUZ UZAY SAVAŞI</div>
+ <canvas id="menuPreview" width="180" height="115" style="width:180px;height:115px"></canvas>
+ <div class="statRow"><span>EN YÜKSEK SKOR</span><b id="recordMenu">0</b></div><div class="statRow"><span>TOPLAM PARA</span><b class="coin" id="coinsMenu">🪙 0</b></div>
+ <button class="primary" onclick="startGame()">▶ SAVAŞA BAŞLA</button><button class="secondary" onclick="openScreen('shopScreen')">🛒 GEMİ MAĞAZASI</button><button class="secondary" onclick="openScreen('settingsScreen')">⚙ AYARLAR</button>
+ <div class="small">Her 5. dalgada boss! Düşmanları yen, güçleri topla ve rekor kır.</div>
+</div></div>
+<div class="screen" id="shopScreen"><button class="back" onclick="openScreen('mainScreen')">← GERİ</button><div class="panel">
+ <div class="title">🚀 GEMİ MAĞAZASI</div><div class="desc">Kazandığın paralarla yeni gemiler aç.</div><div class="statRow"><span>BAKİYEN</span><b class="coin" id="shopCoins">🪙 0</b></div><div id="shipList"></div>
+ <div class="title" style="margin-top:18px">GEMİ RENGİ</div><div class="colorRow">
+ <button class="colorDot selected" style="background:#24cafa" onclick="changeColor('#24cafa',this)"></button><button class="colorDot" style="background:#ff5e8b" onclick="changeColor('#ff5e8b',this)"></button><button class="colorDot" style="background:#a17aff" onclick="changeColor('#a17aff',this)"></button><button class="colorDot" style="background:#50e69b" onclick="changeColor('#50e69b',this)"></button><button class="colorDot" style="background:#ffbf4f" onclick="changeColor('#ffbf4f',this)"></button></div>
+</div></div>
+<div class="screen" id="settingsScreen"><button class="back" onclick="openScreen('mainScreen')">← GERİ</button><div class="panel">
+ <div class="title">⚙ AYARLAR</div><div class="statRow"><span>Oyun sesleri ve müzik</span><input id="soundSetting" type="checkbox" checked></div><div class="statRow"><span>Titreşim</span><input id="vibrationSetting" type="checkbox" checked></div><button class="primary" onclick="saveSettings()">KAYDET</button>
+</div></div>
+<div class="screen" id="pauseScreen"><div class="panel"><div class="title">OYUN DURAKLATILDI</div><button class="primary" onclick="resumeGame()">▶ DEVAM ET</button><button class="secondary" onclick="backToMenu()">ANA MENÜ</button></div></div>
+<div class="screen" id="overScreen"><div class="panel"><div style="font-size:52px">🏆</div><div class="title">SAVAŞ TAMAMLANDI</div><div class="desc">Bu uçuşta kazandığın skor</div><div class="result" id="finalScore">0</div><div class="statRow"><span>KAZANILAN PARA</span><b class="coin" id="earnedCoins">0</b></div><div class="statRow"><span>EN YÜKSEK SKOR</span><b id="finalRecord">0</b></div><button class="primary" onclick="startGame()">↻ TEKRAR OYNA</button><button class="secondary" onclick="backToMenu()">ANA MENÜ</button></div></div>
+
+<script>
+"use strict";
+const canvas=document.getElementById("game"),ctx=canvas.getContext("2d");
+const menuCanvas=document.getElementById("menuPreview"),mctx=menuCanvas.getContext("2d");
+let W=innerWidth,H=innerHeight,D=1,state="MENU",frame=0,last=0;
+let score=0,coins=0,record=0,earned=0,lives=3,wave=1,playerColor="#24cafa",selectedShip=0;
+let stars=[],enemies=[],bullets=[],enemyBullets=[],particles=[],drops=[],boss=null;
+let player={x:innerWidth/2,y:innerHeight-115,targetX:innerWidth/2,targetY:innerHeight-115,inv:0,shield:0,spread:0,laser:0};
+let joy={active:false,id:null,x:0,y:0,dx:0,dy:0};
+let shootClock=0,spawnClock=0,remaining=0,between=0,elapsed=0,soundEnabled=true,audio=null,musicTimer=null,musicStep=0;
+const ships=[
+ {name:"Başlangıç Gemisi",price:0,power:1,desc:"Dengeli başlangıç gemisi",shape:0},
+ {name:"Mavi Avcı",price:300,power:1.15,desc:"Hızlı enerji atışları",shape:1},
+ {name:"Yıldız Savaşçısı",price:700,power:1.3,desc:"Geniş kanatlı savaşçı",shape:2},
+ {name:"Galaksi Gemisi",price:1400,power:1.5,desc:"Çift motorlu ağır gemi",shape:3},
+ {name:"Plazma Gemisi",price:2600,power:1.8,desc:"Güçlü plazma sistemi",shape:4},
+ {name:"Efsanevi Avcı",price:4500,power:2.1,desc:"Üst düzey savaş gemisi",shape:5}
+];
+let owned=[0];
+try{
+ coins=Number(localStorage.getItem("gwCoins"))||0;
+ record=Number(localStorage.getItem("gwRecord"))||0;
+ owned=JSON.parse(localStorage.getItem("gwOwned")||"[0]");
+ selectedShip=Number(localStorage.getItem("gwShip"))||0;
+ playerColor=localStorage.getItem("gwColor")||playerColor;
+ soundEnabled=localStorage.getItem("gwSound")!=="false";
+}catch(e){}
+if(!Array.isArray(owned))owned=[0];if(!owned.includes(0))owned.push(0);
+if(!ships[selectedShip]||!owned.includes(selectedShip))selectedShip=0;
+
+function save(){try{localStorage.setItem("gwCoins",String(coins));localStorage.setItem("gwRecord",String(record));localStorage.setItem("gwOwned",JSON.stringify(owned));localStorage.setItem("gwShip",String(selectedShip));localStorage.setItem("gwColor",playerColor);localStorage.setItem("gwSound",String(soundEnabled));}catch(e){}}
+function resize(){W=innerWidth;H=innerHeight;D=Math.min(devicePixelRatio||1,1.5);canvas.width=Math.floor(W*D);canvas.height=Math.floor(H*D);ctx.setTransform(D,0,0,D,0,0);player.x=Math.min(W-30,Math.max(30,player.x||W/2));player.y=Math.min(H-65,Math.max(100,player.y||H-115));makeStars();}
+addEventListener("resize",resize);
+function makeStars(){stars=[];for(let i=0;i<Math.min(130,Math.floor(W*H/5500));i++)stars.push({x:Math.random()*W,y:Math.random()*H,s:Math.random()*1.8+.3,v:Math.random()*1.2+.35,a:Math.random()*.65+.2});}
+function initAudio(){if(!soundEnabled)return;try{if(!audio)audio=new(window.AudioContext||window.webkitAudioContext)();if(audio.state==="suspended")audio.resume();}catch(e){}}
+function tone(f,d=.1,type="sine",vol=.05,end=null){if(!soundEnabled||!audio)return;try{let o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;o.type=type;o.frequency.setValueAtTime(f,t);if(end)o.frequency.exponentialRampToValueAtTime(end,t+d);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+d);}catch(e){}}
+function startMusic(){if(!audio||musicTimer||!soundEnabled)return;const ns=[110,164.8,220,164.8,130.8,196,261.6,196];musicTimer=setInterval(()=>{if(state!=="PLAYING"||!soundEnabled)return;let n=ns[musicStep++%ns.length];tone(n,.25,"triangle",.018);tone(n*2,.16,"sine",.008);},320);}
+function stopMusic(){if(musicTimer){clearInterval(musicTimer);musicTimer=null;}}
+function soundShot(){tone(620,.07,"sawtooth",.022,180)}
+function soundBoom(){tone(120,.24,"sawtooth",.08,32)}
+function soundPickup(){tone(480,.12,"sine",.06,850);setTimeout(()=>tone(850,.16,"sine",.045,1100),90)}
+function soundBoss(){tone(95,.5,"sawtooth",.08,45);setTimeout(()=>tone(140,.45,"triangle",.07,55),300)}
+function vibrate(ms=30){try{if(document.getElementById("vibrationSetting").checked&&navigator.vibrate)navigator.vibrate(ms);}catch(e){}}
+function showMessage(t){let el=document.getElementById("message");el.textContent=t;el.style.opacity=1;clearTimeout(showMessage.timer);showMessage.timer=setTimeout(()=>el.style.opacity=0,1700);}
+function openScreen(id){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));document.getElementById(id).classList.add("active");if(id==="shopScreen")renderShop();if(id==="mainScreen")updateMoney();}
+function updateMoney(){document.getElementById("coinsMenu").textContent="🪙 "+coins;document.getElementById("shopCoins").textContent="🪙 "+coins;document.getElementById("coinsHud").textContent=coins;document.getElementById("recordMenu").textContent=record;}
+function updateLives(){document.getElementById("lives").textContent="♥ ".repeat(lives)+"♡ ".repeat(3-lives);}
+function updatePower(){let a=[];if(player.shield>0)a.push("Kalkan");if(player.spread>0)a.push("Çoklu atış");if(player.laser>0)a.push("Lazer");document.getElementById("powerText").textContent=a.length?"Güç: "+a.join(" / "):"Güç: Normal";}
+function addCoins(n){coins+=n;earned+=n;updateMoney();save();}
+function addScore(n){score+=n;document.getElementById("score").textContent=score;if(score>record){record=score;document.getElementById("recordMenu").textContent=record;save();}}
+function drawShip(c,x,y,scale,shape,color){c.save();c.translate(x,y);c.scale(scale,scale);c.shadowBlur=15;c.shadowColor=color;let flame=9+Math.sin(frame*.35)*4;c.fillStyle="#ff9d39";c.beginPath();c.moveTo(-12,12);c.lineTo(-8,12+flame);c.lineTo(-3,12);c.fill();c.beginPath();c.moveTo(3,12);c.lineTo(8,12+flame);c.lineTo(12,12);c.fill();c.fillStyle="#baf8ff";c.beginPath();c.moveTo(-3,14);c.lineTo(0,14+flame*.7);c.lineTo(3,14);c.fill();c.fillStyle=color;c.strokeStyle="#d9faff";c.lineWidth=1.5;c.beginPath();if(shape===1){c.moveTo(0,-34);c.lineTo(12,-8);c.lineTo(33,14);c.lineTo(13,11);c.lineTo(0,23);c.lineTo(-13,11);c.lineTo(-33,14);c.lineTo(-12,-8);}else if(shape>=2){c.moveTo(0,-36);c.lineTo(10,-13);c.lineTo(35,15);c.lineTo(14,12);c.lineTo(0,25);c.lineTo(-14,12);c.lineTo(-35,15);c.lineTo(-10,-13);}else{c.moveTo(0,-32);c.lineTo(18,-8);c.lineTo(28,13);c.lineTo(10,10);c.lineTo(0,22);c.lineTo(-10,10);c.lineTo(-28,13);c.lineTo(-18,-8);}c.closePath();c.fill();c.stroke();c.fillStyle="#c9f6ff";c.beginPath();c.ellipse(0,-7,5,13,0,0,Math.PI*2);c.fill();c.fillStyle="#328ab4";c.beginPath();c.ellipse(0,-8,3,8,0,0,Math.PI*2);c.fill();c.fillStyle="#fff2a5";c.fillRect(-18,5,4,3);c.fillRect(14,5,4,3);if(shape>=3){c.fillStyle="#243c61";c.fillRect(-27,4,7,12);c.fillRect(20,4,7,12);c.strokeStyle=color;c.strokeRect(-27,4,7,12);c.strokeRect(20,4,7,12);}if(shape===5){c.fillStyle="#ffe17b";c.fillRect(-33,10,5,9);c.fillRect(28,10,5,9);}c.restore();}
+function updateMenuPreview(){let g=mctx.createRadialGradient(90,55,2,90,55,90);g.addColorStop(0,"#1a4c76");g.addColorStop(1,"#081329");mctx.fillStyle=g;mctx.fillRect(0,0,180,115);for(let i=0;i<28;i++){mctx.fillStyle="#c7edff";mctx.globalAlpha=Math.random()*.7+.2;mctx.fillRect(Math.random()*180,Math.random()*115,1.5,1.5);}mctx.globalAlpha=1;drawShip(mctx,90,67,1.35,ships[selectedShip].shape,playerColor);}
+function renderShop(){let box=document.getElementById("shipList");box.innerHTML="";ships.forEach((s,i)=>{let card=document.createElement("div");card.className="shipCard";let cv=document.createElement("canvas");cv.width=136;cv.height=136;cv.className="shipPreview";let cc=cv.getContext("2d");cc.fillStyle="#14243e";cc.fillRect(0,0,136,136);drawShip(cc,68,69,1.25,s.shape,playerColor);let info=document.createElement("div");info.className="shipInfo";let nm=document.createElement("div");nm.className="shipName";nm.textContent=s.name;let ds=document.createElement("div");ds.className="shipDesc";ds.textContent=s.desc+" • Güç "+s.power+"x";info.append(nm,ds);let b=document.createElement("button");b.className="buyButton";if(selectedShip===i){b.textContent="SEÇİLDİ";b.disabled=true;}else if(owned.includes(i)){b.textContent="KULLAN";b.onclick=()=>selectShip(i);}else{b.textContent="🪙 "+s.price;b.disabled=coins<s.price;b.onclick=()=>buyShip(i);}card.append(cv,info,b);box.append(card);});updateMoney();}
+function buyShip(i){let s=ships[i];if(owned.includes(i)||coins<s.price)return;coins-=s.price;owned.push(i);selectedShip=i;save();renderShop();updateMenuPreview();tone(620,.16,"sine",.07,1000);}
+function selectShip(i){if(!owned.includes(i))return;selectedShip=i;save();renderShop();updateMenuPreview();}
+function changeColor(c,el){playerColor=c;document.querySelectorAll(".colorDot").forEach(x=>x.classList.remove("selected"));el.classList.add("selected");save();updateMenuPreview();renderShop();}
+function saveSettings(){soundEnabled=document.getElementById("soundSetting").checked;save();if(soundEnabled){initAudio();if(state==="PLAYING")startMusic();}else stopMusic();openScreen("mainScreen");}
+function resetGame(){score=0;earned=0;lives=3;wave=1;enemies=[];bullets=[];enemyBullets=[];particles=[];drops=[];boss=null;player={x:W/2,y:H-120,targetX:W/2,targetY:H-120,inv:1.5,shield:0,spread:0,laser:0};shootClock=0;spawnClock=0;remaining=0;between=0;elapsed=0;document.getElementById("score").textContent="0";document.getElementById("wave").textContent="1";updateLives();updatePower();updateMoney();document.getElementById("bossBar").style.display="none";document.getElementById("bossName").style.display="none";}
+function startGame(){initAudio();resetGame();state="PLAYING";openScreen("mainScreen");document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));document.getElementById("hud").style.display="flex";document.getElementById("bottomInfo").style.display="none";startWave();startMusic();}
+function startWave(){document.getElementById("wave").textContent=wave;if(wave%5===0){boss={x:W/2,y:-80,hp:180+wave*22,max:180+wave*22,phase:0,shoot:1.1,move:1};showMessage("⚠ BOSS GELİYOR!");soundBoss();speakSafe("Boss geliyor");document.getElementById("bossBar").style.display="block";document.getElementById("bossName").style.display="block";}else{remaining=7+wave*2;spawnClock=.5;showMessage("DALGA "+wave);}}
+function speakSafe(t){/* Oyun içi konuşma olmadan metin uyarısı kullanılır. */}
+function pauseGame(){if(state!=="PLAYING")return;state="PAUSED";stopMusic();document.getElementById("hud").style.display="none";openScreen("pauseScreen");}
+function resumeGame(){if(state!=="PAUSED")return;state="PLAYING";document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));document.getElementById("hud").style.display="flex";startMusic();}
+function backToMenu(){state="MENU";stopMusic();joy.active=false;document.getElementById("hud").style.display="none";document.getElementById("bottomInfo").style.display="block";openScreen("mainScreen");updateMenuPreview();}
+function endGame(){if(state!=="PLAYING")return;state="OVER";stopMusic();record=Math.max(record,score);save();document.getElementById("finalScore").textContent=score;document.getElementById("earnedCoins").textContent=earned;document.getElementById("finalRecord").textContent=record;document.getElementById("hud").style.display="none";openScreen("overScreen");}
+function spawnEnemy(){let types=["bug","flyer","horn","alien","tank"];let weights=wave<3?["bug","bug","flyer","horn"]:types;let type=weights[Math.floor(Math.random()*weights.length)];let spec={bug:[2,13,1.35,"#ff813e"],flyer:[3,16,1.1,"#45d9ef"],horn:[4,18,.98,"#ad79ff"],alien:[5,21,.82,"#6ce982"],tank:[8,25,.62,"#ed5d9b"]}[type];let hp=spec[0]+Math.floor(wave*.35);enemies.push({type,x:30+Math.random()*(W-60),y:-35,hp,max:hp,r:spec[1],speed:spec[2]+wave*.025,color:spec[3],phase:Math.random()*6.28,shoot:1+Math.random()*2});}
+function enemyDraw(e){ctx.save();ctx.translate(e.x,e.y);ctx.shadowBlur=13;ctx.shadowColor=e.color;let r=e.r;ctx.fillStyle="#243c57";ctx.strokeStyle=e.color;ctx.lineWidth=2;ctx.beginPath();if(e.type==="horn"){ctx.moveTo(-r,-r*.4);ctx.lineTo(-r*.55,-r*1.15);ctx.lineTo(0,-r*.65);ctx.lineTo(r*.55,-r*1.15);ctx.lineTo(r,-r*.4);ctx.lineTo(r*.8,r*.65);ctx.lineTo(0,r);ctx.lineTo(-r*.8,r*.65);}else if(e.type==="tank"){ctx.roundRect(-r,-r*.75,r*2,r*1.5,8);}else{ctx.ellipse(0,0,r,r*.78,0,0,Math.PI*2);}ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle=e.color;ctx.globalAlpha=.8;ctx.beginPath();ctx.ellipse(0,0,r*.7,r*.48,0,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;ctx.fillStyle="#101a2c";ctx.fillRect(-r*.65,-r*.28,r*1.3,r*.5);ctx.fillStyle=e.type==="alien"?"#8dffab":"#ff6179";ctx.shadowBlur=9;ctx.fillRect(-r*.38,-r*.12,5,4);ctx.fillRect(r*.18,-r*.12,5,4);ctx.restore();}
+function fire(){let p=player,ship=ships[selectedShip],power=ship.power;let dmg=power*(p.laser>0?2.1:1);let offsets=p.spread>0?[-17,0,17]:[0];offsets.forEach((o)=>bullets.push({x:p.x+o,y:p.y-28,v:9,damage:dmg,r:4,color:p.laser>0?"#ffed83":playerColor}));if(p.laser>0)laserFlash=0.12;soundShot();}
+let laserFlash=0;
+function makeParticles(x,y,color,n=9){for(let i=0;i<n;i++){let a=Math.random()*Math.PI*2,s=Math.random()*3+1;particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.35+Math.random()*.4,max:.75,color,size:Math.random()*3+1});}}
+function damageEnemy(e,damage){e.hp-=damage;if(e.hp<=0){let i=enemies.indexOf(e);if(i>=0)enemies.splice(i,1);makeParticles(e.x,e.y,e.color,13);addScore(({bug:10,flyer:18,horn:27,alien:40,tank:65})[e.type]||15);addCoins(({bug:2,flyer:3,horn:5,alien:7,tank:10})[e.type]||2);soundBoom();if(Math.random()<.22)dropItem(e.x,e.y);}else{makeParticles(e.x,e.y,e.color,3);}}
+function dropItem(x,y){let types=["coin","shield","spread","laser","life"];let t=types[Math.floor(Math.random()*types.length)];drops.push({x,y,type:t,vy:1.7,r:12,spin:0});}
+function collectDrop(d){if(d.type==="coin"){addCoins(12);showMessage("+12 PARA");}else if(d.type==="shield"){player.shield=8;showMessage("KALKAN AKTİF");}else if(d.type==="spread"){player.spread=10;showMessage("ÇOKLU ATIŞ");}else if(d.type==="laser"){player.laser=8;showMessage("PLAZMA LAZERİ");}else if(d.type==="life"){lives=Math.min(3,lives+1);updateLives();showMessage("+1 CAN");}soundPickup();vibrate(45);}
+function hitPlayer(){if(player.inv>0||player.shield>0)return;lives--;player.inv=1.25;updateLives();vibrate(90);makeParticles(player.x,player.y,"#ff6688",15);if(lives<=0)endGame();}
+function update(dt){frame++;elapsed+=dt;stars.forEach(s=>{s.y+=s.v*(state==="PLAYING"?2.3:1);if(s.y>H){s.y=0;s.x=Math.random()*W;}});if(state!=="PLAYING")return;
+ player.inv=Math.max(0,player.inv-dt);player.shield=Math.max(0,player.shield-dt);player.spread=Math.max(0,player.spread-dt);player.laser=Math.max(0,player.laser-dt);updatePower();
+ player.targetX=Math.max(24,Math.min(W-24,player.targetX));
+ player.targetY=Math.max(78,Math.min(H-45,player.targetY));
+ const follow=Math.min(1,dt*13);
+ player.x+=(player.targetX-player.x)*follow;
+ player.y+=(player.targetY-player.y)*follow;
+ shootClock-=dt;if(shootClock<=0){fire();shootClock=player.laser>0?.18:(player.spread>0?.24:.31);}
+ if(boss){boss.y=Math.min(145,boss.y+90*dt);boss.phase+=dt*1.4;boss.x=W/2+Math.sin(boss.phase)*Math.min(W*.31,150);boss.shoot-=dt;if(boss.shoot<=0){for(let k=-1;k<=1;k++)enemyBullets.push({x:boss.x+k*22,y:boss.y+27,vx:k*1.25,vy:3.4,r:6});boss.shoot=.9;}document.getElementById("bossFill").style.width=Math.max(0,boss.hp/boss.max*100)+"%";}
+ else if(remaining>0){spawnClock-=dt;if(spawnClock<=0){spawnEnemy();remaining--;spawnClock=Math.max(.38,1.05-wave*.025);}}
+ else if(enemies.length===0&&enemyBullets.length===0){between+=dt;if(between>2.5){wave++;between=0;startWave();}}
+ enemies.forEach(e=>{e.phase+=dt*2;e.y+=e.speed*60*dt;e.x+=Math.sin(e.phase)*24*dt;e.shoot-=dt;if(e.shoot<=0&&e.y>20&&e.y<H*.72){enemyBullets.push({x:e.x,y:e.y+e.r,vx:(player.x-e.x)*.0012,vy:2.4+wave*.035,r:4});e.shoot=2.3+Math.random()*1.5;}if(e.y>H+40)e.hp=0;});
+ enemies.slice().forEach(e=>{if(e.hp<=0){let i=enemies.indexOf(e);if(i>=0)enemies.splice(i,1);return;}if(Math.hypot(e.x-player.x,e.y-player.y)<e.r+17){damageEnemy(e,999);hitPlayer();}});
+ bullets.forEach(b=>{b.y-=b.v*60*dt;});bullets=bullets.filter(b=>b.y>-20);
+ bullets.slice().forEach(b=>{let target=enemies.find(e=>Math.hypot(e.x-b.x,e.y-b.y)<e.r+b.r);if(target){damageEnemy(target,b.damage);let i=bullets.indexOf(b);if(i>=0)bullets.splice(i,1);}else if(boss&&Math.hypot(boss.x-b.x,boss.y-b.y)<44){boss.hp-=b.damage*1.1;let i=bullets.indexOf(b);if(i>=0)bullets.splice(i,1);makeParticles(b.x,b.y,"#ffbd66",2);if(boss.hp<=0){makeParticles(boss.x,boss.y,"#ff6688",45);addScore(500+wave*30);addCoins(100+wave*5);boss=null;document.getElementById("bossBar").style.display="none";document.getElementById("bossName").style.display="none";showMessage("BOSS YENİLDİ! + ÖDÜL");soundBoss();dropItem(W/2,H*.42);}}});
+ enemyBullets.forEach(b=>{b.x+=b.vx*60*dt;b.y+=b.vy*60*dt;});enemyBullets=enemyBullets.filter(b=>b.y<H+20&&b.x>-20&&b.x<W+20);
+ enemyBullets.slice().forEach(b=>{if(Math.hypot(b.x-player.x,b.y-player.y)<17+b.r){let i=enemyBullets.indexOf(b);if(i>=0)enemyBullets.splice(i,1);hitPlayer();}});
+ drops.forEach(d=>{d.y+=d.vy*60*dt;d.spin+=dt*4;});drops.slice().forEach(d=>{if(Math.hypot(d.x-player.x,d.y-player.y)<27){collectDrop(d);let i=drops.indexOf(d);if(i>=0)drops.splice(i,1);}});drops=drops.filter(d=>d.y<H+20);
+ particles.forEach(p=>{p.x+=p.vx*60*dt;p.y+=p.vy*60*dt;p.life-=dt;});particles=particles.filter(p=>p.life>0);
+ laserFlash=Math.max(0,laserFlash-dt);
+}
+function draw(){ctx.clearRect(0,0,W,H);let bg=ctx.createLinearGradient(0,0,0,H);bg.addColorStop(0,"#07152b");bg.addColorStop(1,"#030713");ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);stars.forEach(s=>{ctx.globalAlpha=s.a;ctx.fillStyle="#c6eaff";ctx.fillRect(s.x,s.y,s.s,s.s*2.5);});ctx.globalAlpha=1;
+ if(state==="PLAYING"||state==="PAUSED"){enemies.forEach(e=>{
+  enemyDraw(e);
+  const bw=Math.max(25,e.r*2), bh=4, bx=e.x-bw/2, by=e.y-e.r-10;
+  ctx.fillStyle="#401d2b";ctx.fillRect(bx,by,bw,bh);
+  ctx.fillStyle=e.hp/e.max>.5?"#55e58a":e.hp/e.max>.25?"#ffd45c":"#ff5b70";
+  ctx.fillRect(bx,by,bw*Math.max(0,e.hp/e.max),bh);
+  ctx.strokeStyle="#d7eaff88";ctx.lineWidth=1;ctx.strokeRect(bx,by,bw,bh);
+ });if(boss){ctx.save();ctx.translate(boss.x,boss.y);ctx.shadowBlur=25;ctx.shadowColor="#ff376a";ctx.fillStyle="#5d1e4d";ctx.strokeStyle="#ff6b8e";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(0,-48);ctx.lineTo(48,-25);ctx.lineTo(58,22);ctx.lineTo(27,47);ctx.lineTo(-27,47);ctx.lineTo(-58,22);ctx.lineTo(-48,-25);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle="#ff557e";ctx.fillRect(-38,-7,17,8);ctx.fillRect(21,-7,17,8);ctx.fillStyle="#ffd2e0";ctx.fillRect(-9,13,18,7);ctx.restore();}
+ bullets.forEach(b=>{ctx.shadowBlur=12;ctx.shadowColor=b.color;ctx.fillStyle=b.color;ctx.fillRect(b.x-2,b.y-10,4,13);ctx.shadowBlur=0;});enemyBullets.forEach(b=>{ctx.fillStyle="#ff6785";ctx.shadowBlur=9;ctx.shadowColor="#ff426b";ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;});
+ drops.forEach(d=>{ctx.save();ctx.translate(d.x,d.y);ctx.rotate(d.spin);let colors={coin:"#ffd34e",shield:"#50cfff",spread:"#c08bff",laser:"#ff6969",life:"#68ed9b"};ctx.fillStyle=colors[d.type];ctx.shadowBlur=13;ctx.shadowColor=ctx.fillStyle;ctx.beginPath();ctx.arc(0,0,11,0,Math.PI*2);ctx.fill();ctx.fillStyle="#071126";ctx.font="bold 12px Arial";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(({coin:"$",shield:"S",spread:"✦",laser:"L",life:"+"})[d.type],0,1);ctx.restore();});
+ particles.forEach(p=>{ctx.globalAlpha=Math.max(0,p.life/.75);ctx.fillStyle=p.color;ctx.fillRect(p.x,p.y,p.size,p.size);});ctx.globalAlpha=1;
+ if(player.inv<=0||Math.floor(frame/5)%2===0){drawShip(ctx,player.x,player.y,1,ships[selectedShip].shape,playerColor);}if(player.shield>0){ctx.strokeStyle="#60dfff";ctx.lineWidth=2;ctx.globalAlpha=.55+Math.sin(frame*.2)*.2;ctx.beginPath();ctx.arc(player.x,player.y,31,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=1;}if(laserFlash>0){ctx.strokeStyle="#fff29a";ctx.lineWidth=5;ctx.shadowBlur=15;ctx.shadowColor="#ffef82";ctx.beginPath();ctx.moveTo(player.x,player.y-25);ctx.lineTo(player.x,0);ctx.stroke();ctx.shadowBlur=0;}
+ }else{drawShip(ctx,W/2,H*.72,.9,ships[selectedShip].shape,playerColor);}
+}
+function loop(t){let dt=Math.min(.033,(t-(last||t))/1000);last=t;update(dt);draw();requestAnimationFrame(loop);}
+let fingerActive=false;
+function moveShipToPointer(e){
+ if(state!=="PLAYING")return;
+ const rect=canvas.getBoundingClientRect();
+ player.targetX=e.clientX-rect.left;
+ player.targetY=e.clientY-rect.top;
+}
+canvas.addEventListener("pointerdown",e=>{
+ if(state!=="PLAYING")return;
+ fingerActive=true;
+ try{canvas.setPointerCapture(e.pointerId)}catch(err){}
+ initAudio();
+ moveShipToPointer(e);
+});
+canvas.addEventListener("pointermove",e=>{
+ if(fingerActive&&state==="PLAYING")moveShipToPointer(e);
+});
+function releaseFinger(){fingerActive=false;}
+canvas.addEventListener("pointerup",releaseFinger);
+canvas.addEventListener("pointercancel",releaseFinger);
+document.addEventListener("keydown",e=>{
+ if(e.key==="Escape"&&state==="PLAYING")pauseGame();
+});
+function init(){resize();updateMoney();updateMenuPreview();document.getElementById("soundSetting").checked=soundEnabled;renderShop();requestAnimationFrame(loop);}
+init();
+</script>
+</body>
+</html>
